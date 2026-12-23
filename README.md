@@ -39,6 +39,8 @@ The watcher saves three things:
 
 ## Files to write
 
+New here? [The overview](docs/overview.md) explains the formats and what each file is for.
+
 Each file has its own guide: what it does, how to write it step by step, how to try it, and the
 mistakes to avoid. Write them in this order.
 
