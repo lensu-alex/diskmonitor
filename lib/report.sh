@@ -32,6 +32,15 @@ print_summary() {
     modified=$(grep -c '^modified' <<< "$changes")
 
     echo "Changes: $appeared appeared, $disappeared disappeared, $modified modified"
+
+    local mount before after folder_kb folder_delta
+
+    IFS=$'\t' read -r mount before after folder_kb < <(disk_change "$1") #get the outputs of disk change in the variables to display disk info
+
+    folder_delta=$(format_size "$folder_kb")
+    if [ "$folder_kb" -gt 0 ]; then folder_delta="+$folder_delta"; fi
+
+    echo "Folder size: $folder_delta. Disk $mount: $before% -> $after% full"
  }
 
 # print_timeline SESSION: what happened, in order
@@ -41,7 +50,7 @@ print_timeline() {
         $2 == "renamed"   { printf "%s  \"%s\" was renamed to \"%s\"\n", time, $3, $4; next }
         $2 == "moved out" { printf "%s  \"%s\" was moved out of the folder\n", time, $3; next }
         $2 == "moved in"  { printf "%s  \"%s\" was moved into the folder\n", time, $3; next }
-        $2 == "temporary" { temp = temp sep $3; sep = ", "; next }. #temp is a list and im adding all the temp files at the end with a comma separator
+        $2 == "temporary" { temp = temp sep $3; sep = ", "; next } #temp is a list and im adding all the temp files at the end with a comma separator
 
         #all the nexts inside the commands make sure that if respects any of those then i dont get to printing the basic actions that are all handled the same: create, modified and deleted  
                           
