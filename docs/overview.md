@@ -97,8 +97,7 @@ overall difference, but not when each change happened.
 | `lib/ui.sh` | the `dialog` menus | calls the other files, no logic of its own |
 | `tests/run.sh` | makes known changes and checks the report | also useful as a live demo |
 
-`docs/` has one guide for each code file. `PLAN.md` has the original assignment, and `HANDOFF.md` says
-where we left off.
+`docs/` has one guide for each code file. `PLAN.md` has the original assignment.
 
 ## One rename, from start to finish
 
