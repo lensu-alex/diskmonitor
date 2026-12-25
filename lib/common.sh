@@ -9,16 +9,25 @@ IGNORE="${IGNORE:-(\.swp|~)$}"               # files to ignore (regular expressi
 todo() { echo "Not written yet: $1" >&2; return 1; }
 
 # die MESSAGE: prints an error and exits
-die() { todo die; }
+die() { 
+    echo "Error: $1" >&2
+    exit 1
+ }
 
 # need_command COMMAND PACKAGE: exits with the install command if COMMAND is missing
-need_command() { todo need_command; }
+need_command() { 
+    command -v "$1" >/dev/null || die "$1 is missing. Install it with: sudo apt install $2"
+ }
 
 # format_size KB: 12345 -> 13M
-format_size() { todo format_size; }
+format_size() { 
+    numfmt --to=iec --from-unit=1024 -- "$1"
+ }
 
 # format_time SECONDS: seconds since 1970 -> 14:05
-format_time() { todo format_time; }
+format_time() { 
+    date -d "@$1" +%H:%M
+ }
 
 # is_running SESSION: succeeds if the watcher of SESSION is alive
 is_running() { todo is_running; }
