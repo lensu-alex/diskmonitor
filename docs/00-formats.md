@@ -80,7 +80,10 @@ folder is saved together with the size of the disk.
 |---|---|---|---|
 | `1797940805` | `renamed` | `draft.txt` | `final.txt` |
 
-Actions: `created`, `modified`, `deleted`, `renamed`, `moved out`, `moved in`.
+Actions: `created`, `modified`, `deleted`, `renamed`, `moved out`, `moved in`, `temporary`.
+
+`temporary` is a guess: a file that was created and, at most 1 second later, moved over an existing file.
+Many programs save this way. The report shows these files separately.
 
 ## Reading these files correctly
 
