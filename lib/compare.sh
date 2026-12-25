@@ -11,6 +11,6 @@ compare_snapshots() {
                 if (!(path in new)) print "disappeared", old[path], path
             for (path in new)
                 if (!(path in old)) print "appeared", new[path], path
-                else if (new[path] != 'd') print "modified", new[path], path
+                else if (new[path] != "d") print "modified", new[path], path
         }'| LC_ALL=C sort -t $'\t' -k3
 }
