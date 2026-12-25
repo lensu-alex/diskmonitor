@@ -10,6 +10,9 @@ list_actions() {
     first=$(ls "$session"/snapshots/*.tsv | head -n 1) #here is the oldest snapshot of this session (the start information i.e what files i had)
 
     awk -F'\t' -v OFS='\t' -v root="$dir" '
+
+        function add(action, what) { out[++n] = $1 OFS action OFS what } # we store the events in an array the events so that we can handle temporary file creation, helps with making a "probably temporary files" label
+
         FILENAME == ARGV[1] { known[$1] = 1; next } #checks the files i had before monitoring
         { path = substr($3 $4, length(root) + 2) } # gets the path of the file the event actioned on
 
@@ -21,32 +24,42 @@ list_actions() {
 
         #ez logic
         $2 ~ /^CREATE/ && !(path in known){
-            print $1, "created", path
+            add("created", path)
+            created_at[path] = n #the line we saved that said it was created
+            created_time[path] = $1 #time when it was created
             fresh[path] = 1
             known[path] = 1
         }
         $2 ~ /^CLOSE_WRITE/ {
             if (path in fresh) delete fresh[path]
-            else print $1, "modified", path
+            else add("modified", path)
         }
 
         $2 ~ /^DELETE/ && $2 !~ /^DELETE_SELF/ { #this handles deletion of folder inside the monitored folder as both would flag it and i want to keep only one
             if (path in fresh) delete fresh[path]
-            print $1, "deleted", path
+            add("deleted", path)
             delete known[path]
+            delete created_at[path]
         }
 
         $2 ~ /^MOVED_FROM/ {
             if ($5 in arrives) from[$5] = path
-            else print $1, "moved out", path
+            else add("moved out", path)
             delete known[path]
         }
         $2 ~ /^MOVED_TO/ {
-            if (path in known) print $1, "modified", path # this also handles the case when the file is modified from the outside and it already exists, the file is still only modified and it is the only thing we care about, no need to make another case imo
-            else if ($5 in from) print $1, "renamed", from[$5], path
-            else print $1, "moved in", path
+            if (path in known) {
+                old = from[$5]
+                if (old in created_at && $1 - created_time[old] <= 1)    #if it is very quickly moved after creation we can guess it is temporary (from a script,program etc)
+                    out[created_at[old]] = created_time[old] OFS "temporary" OFS old    #we take the recording of the creation of this "temporary" file and denote it as temporary instead of created so we can show it separately
+                add("modified", path)
+            } # this also handles the case when the file is modified from the outside and it already exists, the file is still only modified and it is the only thing we care about, no need to make another case imo
+            
+            else if ($5 in from) add("renamed", from[$5] OFS path)
+            else add("moved in", path)
             known[path] = 1
         }
+        END { for (i = 1; i <= n; i++) print out[i] }
 
     ' "$first" "$session/events.tsv" "$session/events.tsv"
 }
