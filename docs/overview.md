@@ -4,7 +4,8 @@ The program has two halves, and they communicate only through saved files. **The
 the background, and **the report explains** what was recorded. The formats are the agreement between
 them: if both students write and read the same columns, the halves will fit together.
 
-This page is the explanation. The exact rules are in [00-formats.md](00-formats.md).
+This page is the explanation. The exact rules are in [00-formats.md](00-formats.md), and Student A's list of
+functions is in [student-a.md](student-a.md).
 
 ## The saved data
 

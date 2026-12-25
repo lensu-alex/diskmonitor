@@ -1,5 +1,7 @@
 # 4. `lib/watcher.sh`: listens for changes
 
+> **Student A:** the exact rules for these functions are in [student-a.md](student-a.md). If the two pages disagree, that one is right.
+
 **In one sentence:** the camera; it stays in the background and writes down every change.
 
 **Needs:** `common.sh`, `snapshot.sh`, `disk.sh`
@@ -120,7 +122,6 @@ Some files will be written twice. That is fine: `events.sh` ignores the second o
 `DELETE_SELF` and its directory is `"$dir/"`, finish the session and leave the loop:
 
 ```bash
-sleep 1                                  # so the last snapshot gets its own name
 take_snapshot "$session" > /dev/null     # empty: everything is gone
 date +%s > "$session/stopped"
 break

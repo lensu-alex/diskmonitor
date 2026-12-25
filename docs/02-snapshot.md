@@ -1,5 +1,7 @@
 # 2. `lib/snapshot.sh`: takes the "photo" of the folder
 
+> **Student A:** the exact rules for these functions are in [student-a.md](student-a.md). If the two pages disagree, that one is right.
+
 **In one sentence:** writes a list of every file in the folder, with its details, at this moment.
 
 **Needs:** `common.sh`
@@ -45,7 +47,13 @@ find "$dir" -mindepth 1 -printf '%P\t%y\t%m\t%u\t%s\t%Ts\n'
 
 **3. Sort it** by adding `| LC_ALL=C sort`. `LC_ALL=C` makes the order the same on every computer.
 
-**4. Save it** as `"$session/snapshots/$(date +%s).tsv"`, then `echo` that path.
+**4. Save it** as `"$session/snapshots/$(date +%s).tsv"`, then `echo` that path. If that file already exists,
+wait for the next second, so a snapshot is never replaced:
+
+```bash
+file="$session/snapshots/$(date +%s).tsv"
+while [ -e "$file" ]; do sleep 0.2; file="$session/snapshots/$(date +%s).tsv"; done
+```
 
 **5. `list_snapshots`** is one line: `ls "$1"/snapshots/*.tsv`. The names are times, so they are already in order.
 
@@ -64,8 +72,8 @@ You should see one line, for `my file.txt`.
 ## Common mistakes
 
 - Using `ls -l` and cutting it into pieces. It breaks with spaces in names.
-- Two snapshots in the same second get the same name, and the second replaces the first. In tests, wait
-  a second between them.
+- Two snapshots in the same second get the same name, and the second would replace the first. Step 4
+  prevents this.
 - If the folder was deleted, `find` prints an error. Hide it with `2>/dev/null`; an empty snapshot is
   correct then, because everything is gone.
 

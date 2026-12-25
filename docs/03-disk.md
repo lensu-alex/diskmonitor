@@ -1,5 +1,7 @@
 # 3. `lib/disk.sh`: measures disk space
 
+> **Student A:** the exact rules for these functions are in [student-a.md](student-a.md). If the two pages disagree, that one is right.
+
 **In one sentence:** writes down how full the disk is, and how big the folder is, again and again.
 
 **Needs:** `common.sh`

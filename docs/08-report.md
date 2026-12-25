@@ -8,8 +8,8 @@
 
 ```
 Monitored Documents from 14:00 to 15:30
-3 files appeared, 1 disappeared, 2 were modified
-Folder size: +12 MB. Disk /: 61% -> 62% full
+Changes: 1 appeared, 1 disappeared, 1 modified
+Folder size: +12M. Disk /: 61% -> 62% full
 
 FILES
   + notes/plan.txt
@@ -17,8 +17,12 @@ FILES
   * budget.csv
 
 TIMELINE
+14:02  "notes/plan.txt" was created
 14:05  "draft.txt" was renamed to "final.txt"
 14:20  "old.txt" was deleted
+14:25  "budget.csv" was modified
+
+Probably temporary files: sedUnxBfu
 ```
 
 `+` appeared, `-` disappeared, `*` modified.
@@ -28,7 +32,8 @@ TIMELINE
 | Function | Does |
 |---|---|
 | `print_summary SESSION` | the first three lines |
-| `print_timeline SESSION` | one sentence per action |
+| `print_files SESSION` | one line per changed file, with `+`, `-` or `*` |
+| `print_timeline SESSION` | one sentence per action, then the temporary files |
 | `print_report SESSION` | everything, in order |
 
 Every function just prints. To save a report, the caller writes
@@ -90,7 +95,6 @@ If you see `new.txt` in the report, **the first goal is reached!**
 
 ## Common mistakes
 
-- "1 files appeared". Write a tiny function that chooses between "1 file" and "3 files".
 - The summary and the timeline can look different, and both can be right: a file that was created and then
   deleted is in the timeline, but not in the summary.
 - `strftime` is missing in the `mawk` version of awk on some older systems. If you get an error, run

@@ -61,7 +61,7 @@ exit "$failed"
 
 | Do this | The report must say |
 |---|---|
-| `sed -i s/new/x/ FILE` | modified, with no `sed...` file |
+| `sed -i s/new/x/ FILE` | FILE was modified, and the `sed...` file only under "Probably temporary files" |
 | move a file out of the folder | moved out |
 | move a file in | moved in |
 | `mkdir -p a/b/c` | all three were created |

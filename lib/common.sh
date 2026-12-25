@@ -2,6 +2,11 @@
 # Guide: docs/01-common.md
 
 DATA_DIR="${DATA_DIR:-$HOME/.diskmonitor}"   # where all recorded data goes
+
+# The settings saved from the menu: line 1 is the interval, line 2 is what to ignore.
+# A value given in the command wins (INTERVAL=5 ./monitor.sh ...), then the saved one, then the default.
+INTERVAL="${INTERVAL:-$(sed -n 1p "$DATA_DIR/settings" 2>/dev/null)}"
+IGNORE="${IGNORE:-$(sed -n 2p "$DATA_DIR/settings" 2>/dev/null)}"
 INTERVAL="${INTERVAL:-60}"                   # seconds between disk samples
 IGNORE="${IGNORE:-(\.swp|~)$}"               # files to ignore (regular expression)
 

@@ -5,16 +5,16 @@ how the disk space changed.
 
 ```
 Monitored Documents from 14:00 to 15:30
-3 files appeared, 1 disappeared, 2 were modified
-Folder size: +12 MB. Disk /: 61% -> 62% full
+Changes: 3 appeared, 1 disappeared, 2 modified
+Folder size: +12M. Disk /: 61% -> 62% full
 
 14:05  "draft.txt" was renamed to "final.txt"
 ```
 
 University project 11, *File&DiskUsageMonitorInotify*, for 2 students.
 
-> **Status:** the structure and the guides are ready. The functions are empty and print
-> "Not written yet" until we write them.
+> **Status:** Student B's files are written (`common`, `compare`, `events`, `report`, `ui`). Student A's files are
+> next: [exactly what to write](docs/student-a.md). Empty functions print "Not written yet".
 
 ## How it works
 
@@ -59,7 +59,8 @@ mistakes to avoid. Write them in this order.
 | 9 | `lib/ui.sh` | The menus | [guide](docs/09-ui.md) | B |
 | 10 | `tests/run.sh` | Checks that everything works | [guide](docs/10-tests.md) | both |
 
-B does not have to wait for A: the guides for B's files start with small handmade data.
+**Student A: start with [student-a.md](docs/student-a.md).** It says exactly what each of your functions must
+receive, print and save, with a checklist at the end.
 
 **First goal:** start, create a file, stop, and see that file in a plain report. Do this before the menus.
 
@@ -68,7 +69,7 @@ B does not have to wait for A: the guides for B's files start with small handmad
 You need Linux. The program does not work on macOS, because inotify is part of Linux; use a virtual machine there.
 
 ```bash
-sudo apt install inotify-tools dialog
+sudo apt install inotify-tools dialog gawk
 git clone https://github.com/lensu-alex/diskmonitor.git
 cd diskmonitor
 ./monitor.sh

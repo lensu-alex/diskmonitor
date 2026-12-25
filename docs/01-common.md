@@ -16,7 +16,8 @@
 | `running_session FOLDER` | finds the session monitoring this folder now |
 | `last_session FOLDER` | finds the newest session of this folder |
 
-The settings (`DATA_DIR`, `INTERVAL`, `IGNORE`) are already there. `${INTERVAL:-60}` means "use
+The settings (`DATA_DIR`, `INTERVAL`, `IGNORE`) are already there. `INTERVAL` and `IGNORE` can also be saved from the
+menu, in `$DATA_DIR/settings`. A value given in the command wins, then the saved one, then the default. `${INTERVAL:-60}` means "use
 `INTERVAL` if it is set, otherwise 60", so you can test with `INTERVAL=5 ./monitor.sh start ...`.
 
 ## Write it step by step

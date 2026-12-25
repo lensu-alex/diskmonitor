@@ -153,7 +153,6 @@ Check the installed version with `inotifywait --help`; other versions may differ
 
 ## Not decided yet
 
-- Who is Student A and who is Student B
 - Deadline and submission format
 - Linux distribution used for development and for the presentation
 - Language of the interface and README (English or Romanian)

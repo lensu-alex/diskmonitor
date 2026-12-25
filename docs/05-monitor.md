@@ -1,5 +1,7 @@
 # 5. `monitor.sh`: the command you type
 
+> **Student A:** the exact rules for these functions are in [student-a.md](student-a.md). If the two pages disagree, that one is right.
+
 **In one sentence:** the front door; it looks at what you asked for and calls the right function.
 
 **Needs:** `common.sh`, `snapshot.sh`, `disk.sh`, `watcher.sh` (`report` needs `report.sh`)
@@ -37,7 +39,7 @@ five `cmd_...` functions.
    echo $! > "$session/pid"
    ```
 
-8. Wait until `"$session/ready"` exists, then say "Monitoring started". If the process dies first, show
+8. Wait until `"$session/ready"` exists, then print `Monitoring started: $dir`. If the process dies first, show
    `watcher.log`.
 
 ## `cmd_stop FOLDER`
@@ -49,14 +51,16 @@ five `cmd_...` functions.
    while kill -0 "$pid" 2>/dev/null; do sleep 0.1; done
    ```
 
-3. Take the last snapshot and the last disk sample.
+3. Take the last snapshot (`take_snapshot "$session" > /dev/null`) and the last disk sample.
 4. Save the time: `date +%s > "$session/stopped"`.
+5. Print `Monitoring stopped: $dir`.
 
 ## The short ones
 
 - `cmd_status`: loop over the sessions; for each one where `is_running` succeeds, print its folder and
   start time. If there is none, print "Nothing is being monitored".
-- `cmd_snapshot FOLDER`: find the running session and call `take_snapshot`.
+- `cmd_snapshot FOLDER`: find the running session, call `take_snapshot "$session" > /dev/null` and print
+  `Snapshot saved`.
 - `cmd_report FOLDER`: find the session with `last_session` and call `print_report`.
 
 ## Try it

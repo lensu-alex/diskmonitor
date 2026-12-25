@@ -23,7 +23,8 @@ read just "created".
 | `CLOSE_WRITE` alone | modified |
 | `DELETE` | deleted |
 | `MOVED_FROM` + `MOVED_TO` with the same ID | renamed |
-| the same, but the new name already existed | modified |
+| `MOVED_TO`, but the new name already existed | modified |
+| created, then at most 1 second later moved over an existing file | temporary |
 | only `MOVED_FROM` | moved out |
 | only `MOVED_TO` | moved in |
 | `ATTRIB`, `DELETE_SELF` | nothing, we skip them |
@@ -98,17 +99,18 @@ Because of `!(path in known)`, a file recorded twice by the watcher is shown onc
         else print $1, "moved out", path
     }
     $2 ~ /^MOVED_TO/ {
-        if (!($5 in from))      print $1, "moved in", path
-        else if (path in known) print $1, "modified", path
-        else                    print $1, "renamed", from[$5], path
+        if (path in known)   print $1, "modified", path
+        else if ($5 in from) print $1, "renamed", from[$5], path
+        else                 print $1, "moved in", path
         known[path] = 1
     }
 ```
 
-**5. Hide temporary files.** After `sed -i`, you still see "created sedXXXXXX" before "modified". To hide it,
-do not print immediately: save each line in `out[n]`, and save the number of each "created" line in
-`created_at[path]`. When a file is renamed over an existing one, delete the line of the temporary file.
-Print all the lines that are left in `END`.
+**5. Mark temporary files.** After `sed -i`, you still see "created sedXXXXXX" before "modified". Do not print
+immediately: save each line in `out[n]`, the number of each "created" line in `created_at[path]`, and its time in
+`created_time[path]`. When a file is moved over an existing one at most 1 second after it was created, change
+its "created" line to "temporary". Print all the lines in `END`. It is only a guess, so the report shows these
+files separately, as "Probably temporary files".
 
 ## Try it
 
@@ -136,4 +138,4 @@ When a whole folder is renamed, only the folder is reported, not each file insid
 ## Done when
 
 - [ ] the example gives exactly the output above
-- [ ] `sed -i` on a file shows one "modified" and nothing else
+- [ ] `sed -i` on a file shows one "modified" and one "temporary"
