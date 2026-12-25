@@ -14,7 +14,25 @@
 # Prints:  02:00  "draft.txt" was renamed to "final.txt"
 
 # print_summary SESSION: the short part at the top
-print_summary() { todo print_summary; }
+print_summary() { 
+    local dir start end
+    dir=$(cat "$1/monitored_path")
+    start=$(cat "$1/started")
+    end=$(cat "$1/stopped" 2>/dev/null) || end=$(date +%s) #if it didnt stop yet, get the current time
+
+    echo "Monitored $(basename "$dir") from $(format_time "$start") to $(format_time "$end")" #basename keep the last folder/file name i.e instead of /monitored/alex/docs it keeps only "docs"
+
+    local first last changes appeared disappeared modified
+    first=$(list_snapshots "$1" | head -n 1)
+    last=$(list_snapshots "$1" | tail -n 1)
+    changes=$(compare_snapshots "$first" "$last")
+
+    appeared=$(grep -c '^appeared' <<< "$changes")
+    disappeared=$(grep -c '^disappeared' <<< "$changes")
+    modified=$(grep -c '^modified' <<< "$changes")
+
+    echo "Changes: $appeared appeared, $disappeared disappeared, $modified modified"
+ }
 
 # print_timeline SESSION: what happened, in order
 print_timeline() { 
