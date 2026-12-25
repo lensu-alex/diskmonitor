@@ -74,6 +74,7 @@ print_files() {
 # print_report SESSION: summary, list of files, timeline
 print_report() { 
     local files timeline
+    if is_running "$1"; then take_snapshot "$1" > /dev/null; fi
     files=$(print_files "$1")
     timeline=$(print_timeline "$1")
 
