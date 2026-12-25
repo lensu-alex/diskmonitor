@@ -30,10 +30,30 @@ format_time() {
  }
 
 # is_running SESSION: succeeds if the watcher of SESSION is alive
-is_running() { todo is_running; }
+is_running() { 
+    local pid
+    pid=$(cat "$1/pid" 2>/dev/null) || return 1
+    kill -0 "$pid" 2>/dev/null && grep -q monitor.sh "/proc/$pid/cmdline"
+ } #check for an active process
 
 # running_session FOLDER: prints the session that monitors FOLDER now, if there is one
-running_session() { todo running_session; }
+running_session() { 
+    local folder="$1" session newest=""
+    for session in "$DATA_DIR"/*/; do
+        if [ "$(cat "$session/monitored_path" 2>/dev/null)" = "$folder" ] && is_running "$session"; then
+            newest="${session%/}"
+        fi
+    done
+    [ -n "$newest" ] && echo "$newest"
+ } #for start and stop
 
 # last_session FOLDER: prints the newest session of FOLDER, running or not
-last_session() { todo last_session; }
+last_session() { 
+    local folder="$1" session newest=""
+    for session in "$DATA_DIR"/*/; do
+        if [ "$(cat "$session/monitored_path" 2>/dev/null)" = "$folder" ]; then
+            newest="${session%/}"
+        fi
+    done
+    [ -n "$newest" ] && echo "$newest"
+ } #for the report, to get the latest recording
