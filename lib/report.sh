@@ -58,7 +58,34 @@ print_timeline() {
         END { if (temp != "") printf "\nProbably temporary files: %s\n", temp }' #at the end i print the temporary file list aswell
  }
 
+
+print_files() {
+    local first last
+    first=$(list_snapshots "$1" | head -n 1)
+    last=$(list_snapshots "$1" | tail -n 1)
+
+    compare_snapshots "$first" "$last" | awk -F'\t' '
+        $1 == "appeared"    { print "  + " $3 }
+        $1 == "disappeared"    { print "  - " $3 }
+        $1 == "modified"    { print "  * " $3 }
+    '
+}
+
 # print_report SESSION: summary, list of files, timeline
-print_report() { todo print_report; }
+print_report() { 
+    local files timeline
+    files=$(print_files "$1")
+    timeline=$(print_timeline "$1")
+
+    print_summary "$1"
+
+    if [ -z "$files" ] && [ -z "$timeline" ]; then
+        printf '\nNothing changed.\n'
+        return
+    fi
+    if [ -n "$files" ]; then printf '\nFILES\n%s\n' "$files"; fi
+
+    if [ -n "$timeline" ]; then printf '\nTIMELINE\n%s\n' "$timeline"; fi
+ }
 
 
