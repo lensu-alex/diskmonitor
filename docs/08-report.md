@@ -36,7 +36,7 @@ Every function just prints. To save a report, the caller writes
 
 ## Write it step by step
 
-**1. The first line.** Read `dir`, `started` and `stopped`. If `stopped` does not exist, monitoring is still
+**1. The first line.** Read `monitored_path`, `started` and `stopped`. If `stopped` does not exist, monitoring is still
 on, so use the time now.
 
 ```bash

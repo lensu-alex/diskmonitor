@@ -134,7 +134,7 @@ so check the directory.
 ```bash
 export INTERVAL=5
 for f in common snapshot disk watcher; do source lib/$f.sh; done
-mkdir -p /tmp/s/snapshots /tmp/watched; echo /tmp/watched > /tmp/s/dir
+mkdir -p /tmp/s/snapshots /tmp/watched; echo /tmp/watched > /tmp/s/monitored_path
 ( cd / && run_watcher /tmp/s ) &
 sleep 1
 echo hi > /tmp/watched/a.txt; mv /tmp/watched/a.txt /tmp/watched/b.txt

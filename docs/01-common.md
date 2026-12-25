@@ -53,7 +53,7 @@ pid=$(cat "$1/pid" 2>/dev/null) || return 1
 kill -0 "$pid" 2>/dev/null && grep -q monitor.sh "/proc/$pid/cmdline"
 ```
 
-**5. `last_session` and `running_session`.** Loop over `"$DATA_DIR"/*/` and compare the `dir` file of
+**5. `last_session` and `running_session`.** Loop over `"$DATA_DIR"/*/` and compare the `monitored_path` file of
 each session with the folder. Session names start with the date, so the last match is the newest.
 `running_session` is the same loop, but it also asks `is_running`.
 

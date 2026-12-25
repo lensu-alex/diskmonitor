@@ -12,7 +12,7 @@ Each `start` creates a new **session** folder in `~/.diskmonitor/`. The program 
 
 | File | What it holds | Why we need it |
 |---|---|---|
-| `dir` | path of the monitored folder | everything else needs to know which folder this session is about |
+| `monitored_path` | path of the monitored folder | everything else needs to know which folder this session is about |
 | `started`, `stopped` | times | for "from 14:00 to 15:30" in the report |
 | `pid` | the watcher's process number | to stop it and check that it is alive |
 | `inotify.pid` | the process number of `inotifywait` | it is a separate process, so it must be stopped too |

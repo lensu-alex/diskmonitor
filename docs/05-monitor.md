@@ -25,7 +25,7 @@ five `cmd_...` functions.
    ```bash
    session="$DATA_DIR/$(date +%Y-%m-%d_%H-%M-%S)_$(basename "$dir")"
    mkdir -p "$session/snapshots"
-   echo "$dir" > "$session/dir"
+   echo "$dir" > "$session/monitored_path"
    date +%s > "$session/started"
    touch "$session/events.tsv"
    ```

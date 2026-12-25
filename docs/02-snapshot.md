@@ -54,7 +54,7 @@ find "$dir" -mindepth 1 -printf '%P\t%y\t%m\t%u\t%s\t%Ts\n'
 ```bash
 source lib/common.sh; source lib/snapshot.sh
 mkdir -p /tmp/s/snapshots /tmp/watched
-echo /tmp/watched > /tmp/s/dir
+echo /tmp/watched > /tmp/s/monitored_path
 echo hello > "/tmp/watched/my file.txt"
 cat "$(take_snapshot /tmp/s)"
 ```

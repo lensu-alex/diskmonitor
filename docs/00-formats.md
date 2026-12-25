@@ -10,7 +10,7 @@ Each time you start monitoring, the program makes a new folder called a **sessio
 ```
 ~/.diskmonitor/
 └── 2026-12-22_14-00-05_Documents/     one session
-    ├── dir              the monitored folder, e.g. /home/ana/Documents
+    ├── monitored_path   the monitored folder, e.g. /home/ana/Documents
     ├── started          start time
     ├── stopped          stop time (missing while it is running)
     ├── pid              process number of the watcher
@@ -24,7 +24,7 @@ Each time you start monitoring, the program makes a new folder called a **sessio
     └── disk.tsv
 ```
 
-The small files (`dir`, `started`...) hold one value each, so reading one is just `cat "$session/dir"`.
+The small files (`monitored_path`, `started`...) hold one value each, so reading one is just `cat "$session/monitored_path"`.
 
 **Never save data inside the monitored folder.** The watcher would see its own writing, write about
 that, see it again, and never stop.

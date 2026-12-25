@@ -60,7 +60,7 @@ awk -F'\t' -v OFS='\t' '
 
 ```bash
 source lib/common.sh; source lib/disk.sh
-mkdir -p /tmp/s /tmp/watched; echo /tmp/watched > /tmp/s/dir
+mkdir -p /tmp/s /tmp/watched; echo /tmp/watched > /tmp/s/monitored_path
 sample_disk /tmp/s
 dd if=/dev/zero of=/tmp/watched/big bs=1M count=50
 sample_disk /tmp/s

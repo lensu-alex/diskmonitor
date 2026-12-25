@@ -36,7 +36,7 @@ rename it over the original. For the user, that is just saving.
 **1. Make a test log.** This small helper writes one event:
 
 ```bash
-mkdir -p /tmp/s/snapshots; echo /w > /tmp/s/dir
+mkdir -p /tmp/s/snapshots; echo /w > /tmp/s/monitored_path
 printf 'keep.txt\tf\t664\tana\t3\t1\n' > /tmp/s/snapshots/1.tsv
 e() { printf '%s\t%s\t/w/\t%s\t%s\n' "$@" >> /tmp/s/events.tsv; }
 e 1 CREATE draft.txt 0
