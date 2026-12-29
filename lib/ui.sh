@@ -225,7 +225,7 @@ show_help() {
 1. Choose \"Start monitoring\" and pick a folder.
 2. Work as usual. You can close this menu, the recording continues.
 3. Choose \"View the report\" to see what changed.
-4. Choose \"Stop monitoring\" when you are done.
+4. Choose \"Recordings in progress\" to follow a recording live or to stop it.
 
 In the report:
   +  the file appeared
@@ -235,37 +235,109 @@ In the report:
 Keys: arrows to move, Tab to change the button, Enter to choose, Esc to go back."
 }
 
+# running_sessions: prints the session folder of every recording that is still going
+running_sessions() {
+    local session
+    for session in "$DATA_DIR"/*/; do
+        session="${session%/}"
+        if is_running "$session"; then echo "$session"; fi
+    done
+}
+
+# running_text: what is being recorded now, for the top of the menu and the question at the exit
+# After it we use $'\n' (a real new line): if dialog finds "\n" in a text, it joins all the real lines.
+running_text() {
+    local session shown=0
+    local sessions=()
+    mapfile -t sessions < <(running_sessions) #one line = one element of the array
+
+    if [ "${#sessions[@]}" -eq 0 ]; then
+        echo "Nothing is being recorded now."
+        return
+    fi
+
+    echo "Recording now (${#sessions[@]}):"
+    for session in "${sessions[@]}"; do
+        if [ "$shown" -eq 5 ]; then #a long list would not fit on the screen
+            echo "  and $((${#sessions[@]} - 5)) more"
+            break
+        fi
+        echo "  $(cat "$session/monitored_path"), since $(format_time "$(cat "$session/started")")"
+        shown=$((shown + 1))
+    done
+}
+
+# manage_session SESSION: the menu of one recording that is still going
+manage_session() {
+    local choice
+    while is_running "$1"; do
+        choice=$(dialog --title "Recording in progress" --cancel-label "Back" \
+            --menu "$(cat "$1/monitored_path"), since $(format_time "$(cat "$1/started")")" 0 0 0 \
+            1 "Live activity" \
+            2 "View the report" \
+            3 "Disk usage over time" \
+            4 "Compare two moments" \
+            5 "Take a snapshot now" \
+            6 "Stop this recording" 3>&1 1>&2 2>&3) || return
+
+        case "$choice" in
+            1) show_live "$1" ;;
+            2) show_text "Report" "$(print_report "$1")" ;;
+            3) show_disk "$1" ;;
+            4) compare_moments "$1" ;;
+            5) message "$(cmd_snapshot "$(cat "$1/monitored_path")" 2>&1)" ;;
+            6) message "$(cmd_stop "$(cat "$1/monitored_path")" 2>&1)" ;; #now it is not running, so the loop ends
+        esac
+    done
+}
+
+# confirm_exit: asks what to do with the recordings in progress; fails if the user wants to stay in the menu
+confirm_exit() {
+    local session
+    [ -n "$(running_sessions)" ] || return 0 #nothing to ask
+
+    dialog --title "Exit" --yes-label "Stop and exit" --no-label "Keep recording" \
+        --extra-button --extra-label "Back" \
+        --yesno "$(running_text)"$'\n\n'"Do you want to stop recording before you exit?" 0 0
+    case $? in
+        0) while IFS= read -r session; do
+               cmd_stop "$(cat "$session/monitored_path")" > /dev/null 2>&1
+           done < <(running_sessions) ;;
+        1) ;;          #the watchers work in the background, so they continue without the menu
+        *) return 1 ;; #Back or Esc
+    esac
+}
+
 # main_menu: shows the menu until the user chooses exit
 main_menu() {
     local choice folder session
     need_command dialog dialog
 
     while true; do
-        choice=$(dialog --title "Disk monitor" --cancel-label "Exit" --menu "What do you want to do?" 0 0 0 \
+        # Cancel and Esc count as Exit
+        choice=$(dialog --title "Disk monitor" --cancel-label "Exit" --menu "$(running_text)"$'\n\n'"What do you want to do?" 0 0 0 \
             1 "Start monitoring" \
-            2 "Stop monitoring" \
-            3 "Live activity" \
-            4 "View the report" \
-            5 "Save the report" \
-            6 "Compare two moments" \
-            7 "Disk usage over time" \
-            8 "Settings" \
-            9 "Help" \
-            0 "Exit" 3>&1 1>&2 2>&3) || break
+            2 "Recordings in progress" \
+            3 "View the report" \
+            4 "Save the report" \
+            5 "Compare two moments" \
+            6 "Disk usage over time" \
+            7 "Settings" \
+            8 "Help" \
+            0 "Exit" 3>&1 1>&2 2>&3) || choice=0
 
         # && means "only if the user chose something", so Cancel always comes back to the menu
         # cmd_start and cmd_stop are in monitor.sh, 2>&1 shows their errors in the window too
         case "$choice" in
             1) folder=$(choose_folder) && message "$(cmd_start "$folder" 2>&1)" ;;
-            2) session=$(choose_session running) && message "$(cmd_stop "$(cat "$session/monitored_path")" 2>&1)" ;;
-            3) session=$(choose_session running) && show_live "$session" ;;
-            4) session=$(choose_session) && show_text "Report" "$(print_report "$session")" ;;
-            5) session=$(choose_session) && save_report "$session" ;;
-            6) session=$(choose_session) && compare_moments "$session" ;;
-            7) session=$(choose_session) && show_disk "$session" ;;
-            8) change_settings ;;
-            9) show_help ;;
-            0) break ;;
+            2) session=$(choose_session running) && manage_session "$session" ;;
+            3) session=$(choose_session) && show_text "Report" "$(print_report "$session")" ;;
+            4) session=$(choose_session) && save_report "$session" ;;
+            5) session=$(choose_session) && compare_moments "$session" ;;
+            6) session=$(choose_session) && show_disk "$session" ;;
+            7) change_settings ;;
+            8) show_help ;;
+            0) confirm_exit && break ;;
         esac
     done
     clear #so no pieces of the menu are left on the screen
