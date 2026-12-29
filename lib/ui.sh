@@ -24,15 +24,49 @@ show_text() {
     rm "$file"
 }
 
-# choose_folder: asks for a folder and prints its path
-choose_folder() {
+# type_folder START: lets the user type a path and prints it
+type_folder() {
     local folder
-    folder=$(dialog --title "Choose a folder (you can type the path)" --dselect "$HOME/" 15 60 3>&1 1>&2 2>&3) || return 1
+    folder=$(dialog --title "Choose a folder" --inputbox "Path of the folder:" 8 70 "$1" 3>&1 1>&2 2>&3) || return 1
     if [ ! -d "$folder" ]; then
         message "This folder does not exist: $folder" >&2 #our normal output is caught by $( ), so the window is drawn on the error output
         return 1
     fi
     realpath "$folder" #the full path, the same way it is saved in monitored_path
+}
+
+# choose_folder: lets the user walk through the folders and prints the path of the chosen one
+choose_folder() {
+    local current choice code folder
+    local folders options
+    current=$(realpath "$HOME")
+
+    while true; do
+        #1 and 2 are always there, the subfolders start from 3
+        options=(1 "[ Monitor this folder ]" 2 "[ Go up ]")
+        folders=()
+        for folder in "${current%/}"/*/; do
+            [ -d "$folder" ] || continue #when there are no subfolders, the * stays as it is
+            folders+=("$folder")
+            options+=("$((${#folders[@]} + 2))" "$(basename "$folder")/")
+        done
+
+        choice=$(dialog --title "Choose a folder" --extra-button --extra-label "Type a path" \
+            --menu "You are in: $current" 0 0 0 "${options[@]}" 3>&1 1>&2 2>&3)
+        code=$? #0 is OK, 3 is the extra button, anything else is Cancel or Esc
+
+        if [ "$code" -eq 3 ]; then
+            type_folder "$current/" && return 0
+            continue #wrong path or Cancel: back to the list
+        fi
+        [ "$code" -eq 0 ] || return 1
+
+        case "$choice" in
+            1) echo "$current"; return 0 ;;
+            2) current=$(dirname "$current") ;;
+            *) current=$(realpath "${folders[choice - 3]}") ;; #the array starts from 0
+        esac
+    done
 }
 
 # choose_session [running]: asks for a recording and prints its session folder
@@ -137,18 +171,26 @@ compare_moments() {
     show_text "Differences" "${text:-Nothing changed.}" #if text is empty, show "Nothing changed."
 }
 
-# show_disk SESSION: disk usage over time, as text bars
+# show_disk SESSION: disk usage over time, as text bars, drawn again every 2 seconds like show_live
 show_disk() {
-    local text
-    # the columns of disk.tsv: time, mount point, total, used, available, folder size (all in KB)
-    text=$(awk -F'\t' '
-        {
-            percent = $4 * 100 / $3
-            bar = ""
-            for (i = 0; i < percent / 4; i++) bar = bar "#" # one # for every 4 percent, so at most 25
-            printf "%s  %-25s %3d%%   folder: %.1f MB\n", strftime("%d %b %H:%M", $1), bar, percent, $6 / 1024
-        }' "$1/disk.tsv")
-    show_text "How full the disk is" "$text"
+    local key
+    while true; do
+        clear
+        echo "How full the disk is   (press q to go back)"
+        echo
+        # the columns of disk.tsv: time, mount point, total, used, available, folder size (all in KB)
+        awk -F'\t' '
+            {
+                percent = $4 * 100 / $3
+                bar = ""
+                for (i = 0; i < percent / 4; i++) bar = bar "#" # one # for every 4 percent, so at most 25
+                printf "%s  %-25s %3d%%   folder: %.1f MB\n", strftime("%d %b %H:%M", $1), bar, percent, $6 / 1024
+            }' "$1/disk.tsv" | tail -n "$(($(tput lines) - 5))" #only the newest, as much as fits on the screen
+        if ! is_running "$1"; then echo; echo "The recording has stopped."; fi
+
+        read -r -s -n 1 -t 2 key
+        if [ "$key" = "q" ]; then break; fi
+    done
 }
 
 # change_settings: asks for the settings and saves them, common.sh loads them next time
