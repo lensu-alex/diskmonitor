@@ -2,14 +2,14 @@
 # Guide: docs/09-ui.md
 #
 # In this file:
-#   1. small windows      ask, message, show_text, live_screen
+#   1. small helpers      ask, message, show_text, live_screen, all_sessions, running_sessions
 #   2. choosing things    choose_folder, choose_session, choose_snapshot
 #   3. the screens        show_live, show_disk, compare_moments, save_report, change_settings, show_help
 #   4. the menus          manage_session, main_menu
 #   5. the exit           confirm_exit, choose_stop
 
 
-# ---------- 1. Small windows ----------
+# ---------- 1. Small helpers ----------
 
 # ask DIALOG_OPTIONS...: shows a dialog window and prints the answer
 # dialog writes the answer on the error output, but $( ) reads only the normal output, so we swap them.
@@ -43,6 +43,23 @@ live_screen() {
         if ! is_running "$3"; then printf '\nThe recording has stopped.\n'; fi
 
         read -r -s -n 1 -t 2 key        # waits at most 2 seconds for one key
+    done
+}
+
+# all_sessions: prints every session, oldest first (their names start with the date)
+all_sessions() {
+    local session
+    for session in "$DATA_DIR"/*/; do
+        session="${session%/}"      # without the / at the end
+        if [ -f "$session/started" ]; then echo "$session"; fi
+    done
+}
+
+# running_sessions: prints only the sessions that are recording now
+running_sessions() {
+    local session
+    all_sessions | while IFS= read -r session; do
+        if is_running "$session"; then echo "$session"; fi
     done
 }
 
