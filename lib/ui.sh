@@ -291,21 +291,64 @@ manage_session() {
     done
 }
 
+# stop_sessions SESSION...: stops all the recordings it gets
+stop_sessions() {
+    local session
+    for session in "$@"; do
+        cmd_stop "$(cat "$session/monitored_path")" > /dev/null 2>&1
+    done
+}
+
+# choose_stop SESSION...: asks which of these recordings to stop and stops them; fails for Back or Esc
+choose_stop() {
+    local sessions=("$@") options=() chosen=()
+    local i choice code
+
+    for i in "${!sessions[@]}"; do #the positions: 0 1 2 ...
+        options+=("$((i + 1))" "$(cat "${sessions[i]}/monitored_path")" off) #off = not selected at the start
+    done
+
+    while true; do
+        choice=$(dialog --title "Stop recordings" --ok-label "Stop selected" --cancel-label "Back" \
+            --extra-button --extra-label "Stop all" \
+            --checklist "Select with Space. The others keep recording after you exit." 0 0 0 "${options[@]}" 3>&1 1>&2 2>&3)
+        code=$?
+        if [ "$code" -eq 3 ]; then stop_sessions "${sessions[@]}"; return 0; fi
+        [ "$code" -eq 0 ] || return 1
+
+        if [ -z "$choice" ]; then
+            message "Nothing is selected. Select a recording with Space, or choose \"Stop all\"."
+            continue
+        fi
+        for i in $choice; do chosen+=("${sessions[i - 1]}"); done #choice looks like: 1 3
+        stop_sessions "${chosen[@]}"
+        return 0
+    done
+}
+
 # confirm_exit: asks what to do with the recordings in progress; fails if the user wants to stay in the menu
 confirm_exit() {
-    local session
-    [ -n "$(running_sessions)" ] || return 0 #nothing to ask
+    local sessions label
+    while true; do
+        mapfile -t sessions < <(running_sessions)
+        [ "${#sessions[@]}" -gt 0 ] || return 0 #nothing to ask
 
-    dialog --title "Exit" --yes-label "Stop and exit" --no-label "Keep recording" \
-        --extra-button --extra-label "Back" \
-        --yesno "$(running_text)"$'\n\n'"Do you want to stop recording before you exit?" 0 0
-    case $? in
-        0) while IFS= read -r session; do
-               cmd_stop "$(cat "$session/monitored_path")" > /dev/null 2>&1
-           done < <(running_sessions) ;;
-        1) ;;          #the watchers work in the background, so they continue without the menu
-        *) return 1 ;; #Back or Esc
-    esac
+        label="Stop and exit"
+        if [ "${#sessions[@]}" -gt 1 ]; then label="Choose what to stop"; fi
+
+        dialog --title "Exit" --yes-label "$label" --no-label "Keep recording" \
+            --extra-button --extra-label "Back" \
+            --yesno "$(running_text)"$'\n\n'"Do you want to stop recording before you exit?" 0 0
+        case $? in
+            0) if [ "${#sessions[@]}" -eq 1 ]; then
+                   stop_sessions "${sessions[@]}"
+                   return 0
+               fi
+               choose_stop "${sessions[@]}" && return 0 ;; #Back: the loop asks the first question again
+            1) return 0 ;; #the watchers work in the background, so they continue without the menu
+            *) return 1 ;; #Back or Esc
+        esac
+    done
 }
 
 # main_menu: shows the menu until the user chooses exit
